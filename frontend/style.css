@@ -1,0 +1,738 @@
+/*
+  STYLING OVERVIEW
+  ================
+  Dark theme (common for dev tools / AI apps)
+  Clean, minimal, professional — good for a portfolio piece.
+
+  CSS Variables (custom properties) at the top let us change
+  colors in one place instead of hunting through the file.
+*/
+
+/* ── CSS VARIABLES ── */
+:root {
+    --bg-primary: #0f1117;
+    --bg-secondary: #1a1b26;
+    --bg-panel: #1e1f2e;
+    --text-primary: #e0e0e0;
+    --text-secondary: #8888a0;
+    --accent: #7c5cfc;
+    --accent-hover: #9b7dff;
+    --success: #4caf50;
+    --warning: #ff9800;
+    --danger: #f44336;
+    --border: #2a2b3d;
+    --radius: 8px;
+}
+
+/* ── RESET & BASE ── */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── HEADER ── */
+header {
+    background: var(--bg-secondary);
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+}
+
+header h1 {
+    font-size: 1.5rem;
+    color: var(--accent);
+}
+
+.subtitle {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-top: 4px;
+}
+
+/* ── LAYOUT ── */
+.container {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+    width: 280px;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+}
+
+.panel {
+    background: var(--bg-panel);
+    border-radius: var(--radius);
+    padding: 16px;
+}
+
+.panel h3 {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+}
+
+/* ── SELECT DROPDOWN ── */
+select {
+    width: 100%;
+    padding: 10px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+select:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+/* ── MODEL INFO ── */
+.model-info {
+    margin-top: 10px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+/* ── SYSTEM INFO ── */
+#system-info {
+    font-size: 0.8rem;
+    line-height: 1.8;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+}
+
+.info-label {
+    color: var(--text-secondary);
+}
+
+.info-value {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+/* ── BUTTONS ── */
+.btn {
+    width: 100%;
+    padding: 10px 16px;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-benchmark {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+}
+
+.btn-benchmark:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.btn-compare {
+    background: var(--accent);
+    color: white;
+}
+
+.btn-compare:hover:not(:disabled) {
+    background: var(--accent-hover);
+}
+
+.btn-send {
+    width: auto;
+    padding: 10px 24px;
+    background: var(--accent);
+    color: white;
+}
+
+.btn-send:hover:not(:disabled) {
+    background: var(--accent-hover);
+}
+
+/* ── TABS ── */
+.tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-secondary);
+}
+
+.tab {
+    padding: 12px 24px;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 0.9rem;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+}
+
+.tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+}
+
+.tab:hover {
+    color: var(--text-primary);
+}
+
+/* ── MAIN CONTENT ── */
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.tab-content {
+    display: none;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.tab-content.active {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── CHAT ── */
+.chat-messages {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.message {
+    max-width: 75%;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    line-height: 1.6;
+    font-size: 0.9rem;
+}
+
+.message.user {
+    align-self: flex-end;
+    background: var(--accent);
+    color: white;
+    border-bottom-right-radius: 2px;
+}
+
+.message.assistant {
+    align-self: flex-start;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 2px;
+}
+
+.message.system {
+    align-self: center;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    text-align: center;
+    max-width: 90%;
+    font-size: 0.85rem;
+}
+
+/* ── METRICS BADGE ── */
+.metrics {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+}
+
+.metric {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.metric span {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/* ── CHAT INPUT BAR ── */
+.chat-input-bar {
+    display: flex;
+    gap: 8px;
+    padding: 16px 24px;
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border);
+}
+
+#chat-input {
+    flex: 1;
+    padding: 12px 16px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+}
+
+#chat-input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+#chat-input:disabled {
+    opacity: 0.5;
+}
+
+/* ── BENCHMARK RESULTS ── */
+.benchmark-results {
+    padding: 20px;
+    flex: 1;
+}
+
+.placeholder-text {
+    color: var(--text-secondary);
+    text-align: center;
+    margin-top: 40px;
+}
+
+/* ── COMPARISON TABLE ── */
+.comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+}
+
+.comparison-table th,
+.comparison-table td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.comparison-table th {
+    background: var(--bg-panel);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.comparison-table td {
+    font-size: 0.9rem;
+}
+
+.comparison-table tr:hover {
+    background: var(--bg-panel);
+}
+
+/* ── BAR CHART ── */
+.bar-chart {
+    margin-top: 20px;
+}
+
+.bar-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 12px;
+}
+
+.bar-label {
+    width: 120px;
+    font-size: 0.8rem;
+    text-align: right;
+    color: var(--text-secondary);
+}
+
+.bar-track {
+    flex: 1;
+    height: 28px;
+    background: var(--bg-primary);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: white;
+    transition: width 0.6s ease;
+}
+
+.bar-fill.model-0 { background: var(--accent); }
+.bar-fill.model-1 { background: var(--success); }
+.bar-fill.model-2 { background: var(--warning); }
+
+/* ── LOADING SPINNER ── */
+.loading {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ── BENCHMARK SECTION HEADERS ── */
+.benchmark-section {
+    margin-bottom: 30px;
+}
+
+.benchmark-section h3 {
+    font-size: 1rem;
+    margin-bottom: 12px;
+    color: var(--text-primary);
+}
+
+/* ── PHASE 2: STRUCTURED OUTPUT ── */
+.structured-panel {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.structured-controls {
+    width: 320px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.structured-controls h3 {
+    font-size: 1rem;
+    color: var(--text-primary);
+}
+
+.helper-text {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 8px;
+}
+
+.structured-controls label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+}
+
+.structured-controls textarea {
+    width: 100%;
+    padding: 10px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.85rem;
+    font-family: inherit;
+    resize: vertical;
+}
+
+.structured-controls textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.temp-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    margin-top: -6px;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+}
+
+.structured-results {
+    flex: 1;
+    overflow-y: auto;
+}
+
+/* ── JSON OUTPUT DISPLAY ── */
+.json-output {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-top: 12px;
+    font-family: 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--text-primary);
+    overflow-x: auto;
+}
+
+/* ── STATUS BADGES ── */
+.status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status-badge.success {
+    background: rgba(76, 175, 80, 0.15);
+    color: var(--success);
+    border: 1px solid rgba(76, 175, 80, 0.3);
+}
+
+.status-badge.failed {
+    background: rgba(244, 67, 54, 0.15);
+    color: var(--danger);
+    border: 1px solid rgba(244, 67, 54, 0.3);
+}
+
+.status-badge.retry {
+    background: rgba(255, 152, 0, 0.15);
+    color: var(--warning);
+    border: 1px solid rgba(255, 152, 0, 0.3);
+}
+
+/* ── ATTEMPT LOG ── */
+.attempt-log {
+    margin-top: 12px;
+}
+
+.attempt-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--bg-panel);
+    border-radius: var(--radius);
+    margin-bottom: 6px;
+    font-size: 0.8rem;
+}
+
+.attempt-num {
+    background: var(--bg-primary);
+    color: var(--text-secondary);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.75rem;
+}
+
+/* ── TEMPERATURE EXPERIMENT RESULTS ── */
+.temp-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.temp-card h4 {
+    font-size: 0.95rem;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.temp-stats {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.temp-stat {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.temp-stat span {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.determinism-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.determinism-badge.yes {
+    background: rgba(76, 175, 80, 0.15);
+    color: var(--success);
+}
+
+.determinism-badge.no {
+    background: rgba(255, 152, 0, 0.15);
+    color: var(--warning);
+}
+
+/* ── PHASE 3: FULL STUDY REPORT ── */
+.report-container {
+    padding: 20px;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.report-header {
+    margin-bottom: 24px;
+}
+
+.report-header h3 {
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+}
+
+.study-progress {
+    margin-top: 12px;
+    padding: 12px;
+    background: var(--bg-panel);
+    border-radius: var(--radius);
+    font-size: 0.85rem;
+}
+
+.report-results {
+    flex: 1;
+}
+
+.report-section {
+    margin-bottom: 32px;
+}
+
+.report-section h3 {
+    font-size: 1.05rem;
+    color: var(--accent);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+}
+
+.report-section h4 {
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    margin: 16px 0 8px 0;
+}
+
+.ranking-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin: 4px;
+    font-size: 0.85rem;
+}
+
+.ranking-medal {
+    font-size: 1.1rem;
+}
+
+.ranking-label {
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+}
+
+.model-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+}
+
+.model-card h4 {
+    margin: 0 0 8px 0;
+    color: var(--accent);
+}
+
+.model-meta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.model-meta span {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+    }
+    .sidebar {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+    .panel {
+        flex: 1;
+        min-width: 200px;
+    }
+    .message {
+        max-width: 90%;
+    }
+}

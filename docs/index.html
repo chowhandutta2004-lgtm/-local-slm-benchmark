@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local SLM Benchmark — Compare AI Models Locally</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0b0d17;
+            --bg-card: #12152a;
+            --bg-card-hover: #1a1e38;
+            --accent: #7c5cfc;
+            --accent-glow: rgba(124, 92, 252, 0.3);
+            --green: #4ade80;
+            --orange: #fb923c;
+            --blue: #60a5fa;
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --border: #1e293b;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ── Hero ── */
+        .hero {
+            text-align: center;
+            padding: 100px 20px 80px;
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(135deg, var(--accent), var(--blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-dim);
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-block;
+        }
+
+        .btn:hover { transform: translateY(-2px); }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        /* ── Badges ── */
+        .badges {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 32px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+        }
+
+        .badge strong { color: var(--text); }
+
+        /* ── Section ── */
+        section {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 80px 20px;
+        }
+
+        section h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        section h2 span {
+            background: linear-gradient(135deg, var(--accent), var(--blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* ── Feature Cards ── */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .feature-card:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--accent);
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .feature-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+        }
+
+        /* ── Model Comparison ── */
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .model-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            text-align: center;
+        }
+
+        .model-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 4px;
+        }
+
+        .model-card .family {
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+
+        .model-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+
+        .stat-row .label { color: var(--text-dim); }
+
+        .stat-row .value { font-weight: 600; }
+
+        .winner-tag {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 16px;
+        }
+
+        /* ── Tech Stack ── */
+        .stack-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .stack-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .stack-item .layer {
+            font-size: 0.8rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .stack-item h4 {
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+
+        .stack-item p {
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        /* ── Setup Steps ── */
+        .steps {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .step {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .step-content h4 {
+            margin-bottom: 8px;
+        }
+
+        .step-content p {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+        }
+
+        .step-content code {
+            display: block;
+            background: #1a1a2e;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-top: 8px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: var(--green);
+            white-space: pre;
+        }
+
+        /* ── Categories ── */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .category-tag {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .category-tag .count {
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            display: block;
+            margin-top: 4px;
+        }
+
+        /* ── Footer ── */
+        footer {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border);
+        }
+
+        footer a { color: var(--accent); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        /* ── Responsive ── */
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 2.2rem; }
+            .hero .subtitle { font-size: 1rem; }
+            section { padding: 50px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hero -->
+    <div class="hero">
+        <h1><span>Local SLM Benchmark</span></h1>
+        <p class="subtitle">
+            A full-stack tool for benchmarking and comparing Small Language Models running locally on your machine via Ollama. No cloud. No API keys. 100% local.
+        </p>
+        <div class="hero-buttons">
+            <a href="https://github.com/chowhandutta2004-lgtm/-local-slm-benchmark" class="btn btn-primary">View on GitHub</a>
+            <a href="https://github.com/chowhandutta2004-lgtm/-local-slm-benchmark#setup" class="btn btn-secondary">Get Started</a>
+        </div>
+        <div class="badges">
+            <span class="badge"><strong>30</strong> Benchmark Prompts</span>
+            <span class="badge"><strong>3</strong> Models Compared</span>
+            <span class="badge"><strong>10</strong> Test Categories</span>
+            <span class="badge"><strong>0</strong> API Keys Needed</span>
+        </div>
+    </div>
+
+    <!-- Features -->
+    <section>
+        <h2>What It <span>Does</span></h2>
+        <div class="features">
+            <div class="feature-card">
+                <span class="feature-icon">💬</span>
+                <h3>Chat with Metrics</h3>
+                <p>Talk to any local model and see real-time performance stats — tokens/sec, time to first token, total duration — on every response.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">📋</span>
+                <h3>Structured JSON Output</h3>
+                <p>Force models to return validated JSON. If the output fails schema validation, the system auto-retries with error correction — up to 3 times.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">🌡️</span>
+                <h3>Temperature Lab</h3>
+                <p>Run the same prompt at temperatures 0.0, 0.3, 0.7, and 1.0 to visualize how randomness affects output consistency and quality.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">⚡</span>
+                <h3>Quick Benchmark</h3>
+                <p>Compare all installed models with 4 prompts for a fast performance overview. Great for quick sanity checks.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">📊</span>
+                <h3>Full 30-Prompt Study</h3>
+                <p>Run a comprehensive benchmark across 10 categories. Generates a full technical report with rankings, bar charts, and per-category breakdowns.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">🖥️</span>
+                <h3>System Monitoring</h3>
+                <p>Live hardware stats — CPU usage, RAM total/available, and per-model memory consumption tracked via Ollama's API.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benchmark Results -->
+    <section>
+        <h2>Benchmark <span>Results</span></h2>
+        <div class="models-grid">
+            <div class="model-card">
+                <h3>phi3:mini</h3>
+                <p class="family">Microsoft — 3.8B params — Q4_0</p>
+                <div class="model-stats">
+                    <div class="stat-row"><span class="label">Avg Speed</span><span class="value">9.08 tok/s</span></div>
+                    <div class="stat-row"><span class="label">Avg Latency</span><span class="value">2,158ms</span></div>
+                    <div class="stat-row"><span class="label">Total Tokens</span><span class="value">7,683</span></div>
+                    <div class="stat-row"><span class="label">RAM Usage</span><span class="value">3,558 MB</span></div>
+                </div>
+                <span class="winner-tag">Most Verbose</span>
+            </div>
+            <div class="model-card">
+                <h3>llama3.2:3b</h3>
+                <p class="family">Meta — 3.2B params — Q4_K_M</p>
+                <div class="model-stats">
+                    <div class="stat-row"><span class="label">Avg Speed</span><span class="value">12.10 tok/s</span></div>
+                    <div class="stat-row"><span class="label">Avg Latency</span><span class="value">2,036ms</span></div>
+                    <div class="stat-row"><span class="label">Total Tokens</span><span class="value">3,408</span></div>
+                    <div class="stat-row"><span class="label">RAM Usage</span><span class="value">2,366 MB</span></div>
+                </div>
+                <span class="winner-tag">Fastest Overall</span>
+            </div>
+            <div class="model-card">
+                <h3>gemma2:2b</h3>
+                <p class="family">Google — 2.6B params — Q4_0</p>
+                <div class="model-stats">
+                    <div class="stat-row"><span class="label">Avg Speed</span><span class="value">11.74 tok/s</span></div>
+                    <div class="stat-row"><span class="label">Avg Latency</span><span class="value">2,014ms</span></div>
+                    <div class="stat-row"><span class="label">Total Tokens</span><span class="value">4,373</span></div>
+                    <div class="stat-row"><span class="label">RAM Usage</span><span class="value">1,964 MB</span></div>
+                </div>
+                <span class="winner-tag">Lowest Latency &amp; Memory</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section>
+        <h2>Test <span>Categories</span></h2>
+        <div class="categories-grid">
+            <div class="category-tag">Reasoning<span class="count">3 prompts</span></div>
+            <div class="category-tag">Coding<span class="count">3 prompts</span></div>
+            <div class="category-tag">Creativity<span class="count">3 prompts</span></div>
+            <div class="category-tag">Summarization<span class="count">3 prompts</span></div>
+            <div class="category-tag">Instruction<span class="count">3 prompts</span></div>
+            <div class="category-tag">Knowledge<span class="count">3 prompts</span></div>
+            <div class="category-tag">Math<span class="count">3 prompts</span></div>
+            <div class="category-tag">Classification<span class="count">3 prompts</span></div>
+            <div class="category-tag">Translation<span class="count">3 prompts</span></div>
+            <div class="category-tag">Extraction<span class="count">3 prompts</span></div>
+        </div>
+    </section>
+
+    <!-- Tech Stack -->
+    <section>
+        <h2>Tech <span>Stack</span></h2>
+        <div class="stack-grid">
+            <div class="stack-item">
+                <div class="layer">Frontend</div>
+                <h4>HTML / CSS / JS</h4>
+                <p>Vanilla — no frameworks, no build step</p>
+            </div>
+            <div class="stack-item">
+                <div class="layer">Backend</div>
+                <h4>FastAPI + Pydantic</h4>
+                <p>Async Python with data validation</p>
+            </div>
+            <div class="stack-item">
+                <div class="layer">AI Runtime</div>
+                <h4>Ollama</h4>
+                <p>Local model inference, no cloud</p>
+            </div>
+            <div class="stack-item">
+                <div class="layer">Models</div>
+                <h4>phi3 / llama3.2 / gemma2</h4>
+                <p>3 SLMs from Microsoft, Meta, Google</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Setup -->
+    <section>
+        <h2>Get <span>Started</span></h2>
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h4>Pull the models</h4>
+                    <code>ollama pull phi3:mini
+ollama pull llama3.2:3b
+ollama pull gemma2:2b</code>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h4>Install dependencies</h4>
+                    <code>cd backend
+pip install -r requirements.txt</code>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h4>Run</h4>
+                    <code>python main.py</code>
+                    <p style="margin-top: 8px;">Open <strong>http://localhost:8001</strong> and you're in.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>
+            Built by <a href="https://github.com/chowhandutta2004-lgtm">chowhandutta2004-lgtm</a> |
+            <a href="https://github.com/chowhandutta2004-lgtm/-local-slm-benchmark">Source Code</a>
+        </p>
+    </footer>
+
+</body>
+</html>

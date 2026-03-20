@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local SLM Benchmark App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!--
+        LAYOUT OVERVIEW:
+        ┌─────────────────────────────────────┐
+        │           Header / Title             │
+        ├──────────────┬──────────────────────┤
+        │  Sidebar     │   Main Content        │
+        │  - Model     │   - Chat messages     │
+        │    selector  │   - Benchmark results  │
+        │  - System    │                        │
+        │    info      │                        │
+        ├──────────────┴──────────────────────┤
+        │         Chat Input Bar               │
+        └─────────────────────────────────────┘
+    -->
+
+    <header>
+        <h1>Local SLM Benchmark</h1>
+        <p class="subtitle">Run & compare AI models locally with Ollama</p>
+    </header>
+
+    <div class="container">
+        <!-- ── SIDEBAR ── -->
+        <aside class="sidebar">
+            <!-- Model Selector -->
+            <div class="panel">
+                <h3>Select Model</h3>
+                <select id="model-select">
+                    <option value="">Loading models...</option>
+                </select>
+                <div id="model-info" class="model-info"></div>
+            </div>
+
+            <!-- System Info -->
+            <div class="panel">
+                <h3>System Info</h3>
+                <div id="system-info">Loading...</div>
+            </div>
+
+            <!-- Benchmark Controls -->
+            <div class="panel">
+                <h3>Benchmark</h3>
+                <button id="btn-benchmark" class="btn btn-benchmark" disabled>
+                    Benchmark Current Model
+                </button>
+                <button id="btn-compare" class="btn btn-compare">
+                    Compare All Models
+                </button>
+            </div>
+        </aside>
+
+        <!-- ── MAIN CONTENT ── -->
+        <main class="main-content">
+            <!-- Tab Navigation -->
+            <div class="tabs">
+                <button class="tab active" data-tab="chat">Chat</button>
+                <button class="tab" data-tab="structured">Structured Output</button>
+                <button class="tab" data-tab="temperature">Temperature Lab</button>
+                <button class="tab" data-tab="benchmark">Benchmark</button>
+                <button class="tab" data-tab="report">Full Study</button>
+            </div>
+
+            <!-- Chat Tab -->
+            <div id="tab-chat" class="tab-content active">
+                <div id="chat-messages" class="chat-messages">
+                    <div class="message system">
+                        <p>Select a model from the sidebar and start chatting. Each response shows performance metrics so you can see how fast the model runs on your hardware.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Structured Output Tab (Phase 2) -->
+            <div id="tab-structured" class="tab-content">
+                <div class="structured-panel">
+                    <div class="structured-controls">
+                        <h3>Structured JSON Output</h3>
+                        <p class="helper-text">Force the AI to return validated JSON. If the output is invalid, it auto-retries with error correction.</p>
+
+                        <label for="task-select">Task Type</label>
+                        <select id="task-select">
+                            <option value="sentiment">Sentiment Analysis</option>
+                            <option value="entities">Entity Extraction</option>
+                            <option value="summary">Structured Summary</option>
+                            <option value="code_review">Code Review</option>
+                        </select>
+
+                        <label for="temp-slider">Temperature: <span id="temp-value">0.0</span></label>
+                        <input type="range" id="temp-slider" min="0" max="10" value="0" step="1">
+                        <div class="temp-labels">
+                            <span>Deterministic</span>
+                            <span>Creative</span>
+                        </div>
+
+                        <label for="structured-input">Input Text</label>
+                        <textarea id="structured-input" rows="4" placeholder="Enter text to process...">I absolutely love this new phone! The camera quality is amazing and the battery lasts all day. Best purchase I've made this year.</textarea>
+
+                        <button id="btn-structured" class="btn btn-compare">Generate Structured Output</button>
+                    </div>
+
+                    <div id="structured-results" class="structured-results">
+                        <p class="placeholder-text">Results will appear here with validation status and retry information.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Temperature Lab Tab (Phase 2) -->
+            <div id="tab-temperature" class="tab-content">
+                <div class="structured-panel">
+                    <div class="structured-controls">
+                        <h3>Temperature Experiment</h3>
+                        <p class="helper-text">Runs the same prompt at temperatures 0.0, 0.3, 0.7, and 1.0 (3 times each) to show how randomness affects output consistency. This takes a few minutes.</p>
+
+                        <label for="temp-exp-task">Task Type</label>
+                        <select id="temp-exp-task">
+                            <option value="sentiment">Sentiment Analysis</option>
+                            <option value="entities">Entity Extraction</option>
+                            <option value="summary">Structured Summary</option>
+                        </select>
+
+                        <label for="temp-exp-input">Input Text</label>
+                        <textarea id="temp-exp-input" rows="4" placeholder="Enter text...">The movie was interesting but a bit too long. The acting was great though, and the soundtrack was phenomenal.</textarea>
+
+                        <button id="btn-temp-experiment" class="btn btn-compare">Run Temperature Experiment</button>
+                    </div>
+
+                    <div id="temperature-results" class="structured-results">
+                        <p class="placeholder-text">Experiment results will show how temperature affects output determinism and validation success rate.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Benchmark Tab -->
+            <div id="tab-benchmark" class="tab-content">
+                <div id="benchmark-results" class="benchmark-results">
+                    <p class="placeholder-text">Run a benchmark to see results here.</p>
+                </div>
+            </div>
+
+            <!-- Full Study / Report Tab (Phase 3) -->
+            <div id="tab-report" class="tab-content">
+                <div class="report-container">
+                    <div class="report-header">
+                        <h3>Full Model Comparison Study</h3>
+                        <p class="helper-text">Runs 30 prompts across 10 categories on all 3 models. Produces a full technical report with rankings, per-category breakdowns, and memory analysis. Takes 10-20 minutes.</p>
+                        <button id="btn-full-study" class="btn btn-compare">Run Full Study (30 prompts x 3 models)</button>
+                        <div id="study-progress" class="study-progress" style="display: none;">
+                            <span class="loading"></span>
+                            <span id="study-status">Starting full study...</span>
+                        </div>
+                    </div>
+                    <div id="report-results" class="report-results">
+                        <p class="placeholder-text">Run the full study to generate a technical report here.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ── CHAT INPUT ── -->
+    <div class="chat-input-bar">
+        <input
+            type="text"
+            id="chat-input"
+            placeholder="Type your message..."
+            disabled
+        >
+        <button id="btn-send" class="btn btn-send" disabled>Send</button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
