@@ -7,7 +7,7 @@
   3. Running benchmarks and displaying results
   4. Tab switching between Chat and Benchmark views
 
-  KEY CONCEPT: This frontend talks to our FastAPI backend (port 8000),
+  KEY CONCEPT: This frontend talks to our FastAPI backend (port 8001),
   which then talks to Ollama (port 11434). The frontend NEVER talks
   to Ollama directly — the backend is the middleman.
 

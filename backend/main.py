@@ -37,7 +37,7 @@ app = FastAPI(title="Local SLM Benchmark App")
 # CORS MIDDLEWARE
 # ──────────────────────────────────────────────
 # CORS = Cross-Origin Resource Sharing
-# Our frontend (running on, say, port 5500) needs to talk to our backend (port 8000).
+# Our frontend (running on, say, port 5500) needs to talk to our backend (port 8001).
 # Browsers block this by default for security. CORS says "it's okay, let them talk."
 app.add_middleware(
     CORSMiddleware,
